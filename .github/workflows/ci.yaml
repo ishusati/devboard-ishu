@@ -1,19 +1,24 @@
+
 name: CI
 
 on:
   workflow_dispatch:
 
 jobs:
+
   frontend:
-    runs-on: ubuntu:lates
+    runs-on: ubuntu-latest
+
     steps:
       - name: Checkout code
-        uses: actions/checkout@v7
+        uses: actions/checkout@v4
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
 
       - name: Install dependencies
         working-directory: ./frontend
@@ -23,7 +28,8 @@ jobs:
         working-directory: ./frontend
         run: npm run lint
 
-      - name: Run Tests
+      - name: Run tests
+        working-directory: ./frontend
         run: npm test
 
       - name: Docker Setup
@@ -35,7 +41,7 @@ jobs:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
-      - name: Build and push
+      - name: Build and push frontend
         uses: docker/build-push-action@v6
         with:
           context: ./frontend
@@ -43,25 +49,31 @@ jobs:
           push: true
           tags: ${{ secrets.DOCKERHUB_USERNAME }}/devboard-frontend:latest
 
+
   backend:
-    runs-on: ubuntu:lates
+    runs-on: ubuntu-latest
+
     steps:
       - name: Checkout code
-        uses: actions/checkout@v7
+        uses: actions/checkout@v4
 
       - name: Set up Go
         uses: actions/setup-go@v5
         with:
           go-version: '1.23'
           cache: true
+          cache-dependency-path: backend/go.sum
 
       - name: Install dependencies
+        working-directory: ./backend
         run: go mod download
 
       - name: Build application
+        working-directory: ./backend
         run: go build -v ./...
 
       - name: Run tests
+        working-directory: ./backend
         run: go test -v -race -covermode=atomic -coverprofile=coverage.out ./...
 
       - name: Docker Setup
@@ -73,7 +85,7 @@ jobs:
           username: ${{ secrets.DOCKERHUB_USERNAME }}
           password: ${{ secrets.DOCKERHUB_TOKEN }}
 
-      - name: Build and push
+      - name: Build and push backend
         uses: docker/build-push-action@v6
         with:
           context: ./backend
