@@ -23,7 +23,7 @@ jobs:
         run: npm run lint
 
   BuildandPush:
-    needs: [codelint]
+    needs: [lint]
     runs-on: ubuntu-latest
 
     steps:
