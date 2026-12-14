@@ -92,3 +92,10 @@ jobs:
           file: ./backend/Dockerfile
           push: true
           tags: ${{ secrets.DOCKERHUB_USERNAME }}/devboard-backend:latest
+
+  call-cd:
+    needs: frontend
+    uses: ./.github/workflows/cd.yaml
+    secrets: inherit
+
+
