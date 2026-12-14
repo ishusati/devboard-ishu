@@ -94,7 +94,7 @@ jobs:
           tags: ${{ secrets.DOCKERHUB_USERNAME }}/devboard-backend:latest
 
   call-cd:
-    needs: frontend
+    needs: [frontend,backend]
     uses: ./.github/workflows/cd.yaml
     secrets: inherit
 
