@@ -3,7 +3,22 @@ name: Build and Push Docker
 on: workflow_dispatch
 
 jobs:
+  codelint:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+
+      - name: Run ESLint
+        uses: actions/setup-node@v3
+        with:
+          node-version: '18'
+      - run: npm install
+      - run: npx eslint ./frontend/src/**/*.js
+
   BuildandPush:
+    depends-on: [codelint]
     runs-on: ubuntu-latest
 
     steps:
